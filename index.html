@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Tasks Manager</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Tahoma, Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #075ca8;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+header p {
+    margin-bottom: 0;
+    color: #e0efff;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 22px auto;
+    padding: 0 15px;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px #00000012;
+}
+
+h2 {
+    margin-top: 0;
+    color: #075ca8;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 7px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    background: white;
+    color: #1e293b;
+}
+
+textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+input:focus, textarea:focus, select:focus {
+    outline: 2px solid #0078d4;
+    outline-offset: 1px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+}
+
+.primary {
+    background: #0078d4;
+    color: white;
+}
+
+.primary:hover {
+    background: #005a9e;
+}
+
+.green {
+    background: #15803d;
+    color: white;
+}
+
+.gray {
+    background: #475569;
+    color: white;
+}
+
+.red {
+    background: #dc2626;
+    color: white;
+}
+
+.voice {
+    background: #7c3aed;
+    color: white;
+}
+
+.voice.recording {
+    background: #dc2626;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.filters button {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.filters button.active {
+    background: #0078d4;
+    color: white;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: white;
+    padding: 18px;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px #00000010;
+}
+
+.stat strong {
+    display: block;
+    font-size: 28px;
+    color: #075ca8;
+}
+
+.stat span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.task {
+    border: 1px solid #e2e8f0;
+    border-right: 6px solid #94a3b8;
+    border-radius: 11px;
+    padding: 17px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.task.important {
+    background: #ffe4ef;
+    border-right-color: #ec4899;
+}
+
+.task.normal {
+    background: #dcfce7;
+    border-right-color: #22c55e;
+}
+
+.task.free {
+    background: #f1f5f9;
+    border-right-color: #94a3b8;
+}
+
+.task.completed {
+    opacity: 0.72;
+}
+
+.task.completed .task-title {
+    text-decoration: line-through;
+}
+
+.task-title {
+    font-size: 17px;
+    font-weight: bold;
+    white-space: pre-wrap;
+}
+
+.task-meta {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 10px;
+    line-height: 1.9;
+}
+
+.task-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 13px;
+}
+
+.task-buttons button {
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: #ffffffb8;
+    margin-top: 8px;
+}
+
+#message {
+    min-height: 22px;
+    color: #15803d;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+#voiceStatus {
+    color: #7c3aed;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: #64748b;
+}
+
+.note {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.8;
+}
+
+@media(max-width:650px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .stat {
+        padding: 12px 5px;
+    }
+
+    .stat strong {
+        font-size: 23px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📋 Daily Tasks Manager</h1>
+    <p>مدير المهام اليومية</p>
+</header>
+
+<div class="container">
+
+    <!-- Statistics -->
+
+    <div class="stats">
+        <div class="stat">
+            <strong id="totalCount">0</strong>
+            <span>إجمالي المهام</span>
+        </div>
+
+        <div class="stat">
+            <strong id="pendingCount">0</strong>
+            <span>قيد التنفيذ</span>
+        </div>
+
+        <div class="stat">
+            <strong id="completedCount">0</strong>
+            <span>تم الانتهاء</span>
+        </div>
+    </div>
+
+    <!-- Add Task -->
+
+    <section class="panel">
+
+        <h2 id="formTitle">➕ إضافة مهمة جديدة</h2>
+
+        <label for="taskText">وصف المهمة</label>
+
+        <textarea id="taskText"
+          placeholder="اكتب المهمة هنا أو استخدم الميكروفون..."></textarea>
+
+        <div class="actions">
+            <button type="button"
+                    class="voice"
+                    id="voiceBtn">
+                🎤 تسجيل بالصوت
+            </button>
+        </div>
+
+        <div id="voiceStatus" role="status"
+             aria-live="polite"></div>
+
+        <div class="form-row">
+
+            <div>
+                <label for="priority">مستوى الأهمية</label>
+
+                <select id="priority">
+                    <option value="important">🔴 مهم</option>
+                    <option value="normal" selected>🟢 عادي</option>
+                    <option value="free">⚪ وقت الفراغ</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="taskDate">تاريخ ظهور المهمة</label>
+                <input type="date" id="taskDate">
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <button type="button"
+                    class="primary"
+                    id="saveBtn">
+                💾 حفظ المهمة
+            </button>
+
+            <button type="button"
+                    class="gray"
+                    id="cancelBtn"
+                    style="display:none">
+                إلغاء التعديل
+            </button>
+
+        </div>
+
+        <div id="message" role="status"
+             aria-live="polite"></div>
+
+    </section>
+
+    <!-- Tasks -->
+
+    <section class="panel">
+
+        <h2>📚 قائمة المهام</h2>
+
+        <input type="search"
+               id="search"
+               placeholder="🔍 ابحث عن مهمة...">
+
+        <div class="filters">
+
+            <button type="button"
+                    class="active"
+                    data-filter="today">
+                📅 مهام اليوم
+            </button>
+
+            <button type="button"
+                    data-filter="all">
+                📋 كل المهام
+            </button>
+
+            <button type="button"
+                    data-filter="pending">
+                ⏳ غير المكتملة
+            </button>
+
+            <button type="button"
+                    data-filter="completed">
+                ✅ المكتملة
+            </button>
+
+        </div>
+
+        <div id="taskList"></div>
+
+    </section>
+
+    <section class="panel">
+        <h2>💾 النسخة الاحتياطية</h2>
+
+        <div class="actions">
+            <button type="button"
+                    class="gray"
+                    id="exportBtn">
+                📤 تصدير المهام
+            </button>
+
+            <button type="button"
+                    class="gray"
+                    id="importBtn">
+                📥 استيراد المهام
+            </button>
+        </div>
+
+        <input type="file"
+               id="importFile"
+               accept=".json,application/json"
+               hidden>
+
+        <p class="note">
+            يتم حفظ المهام محليًا في المتصفح.
+            استخدم التصدير للاحتفاظ بنسخة احتياطية.
+            نقل ملف HTML وحده لا ينقل المهام المحفوظة.
+        </p>
+    </section>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const STORAGE_KEY = "sameh_daily_tasks_v1";
+
+    const $ = id => document.getElementById(id);
+
+    let tasks = [];
+    let editingId = null;
+    let activeFilter = "today";
+    let recognition = null;
+    let listening = false;
+
+    const priorityNames = {
+        important: "🔴 مهم",
+        normal: "🟢 عادي",
+        free: "⚪ وقت الفراغ"
+    };
+
+    // Local date without UTC conversion
+
+    function localDate(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+
+        return y + "-" + m + "-" + d;
+    }
+
+    function formatDate(value) {
+        if (!value) return "غير محدد";
+
+        const date = new Date(value);
+
+        if (isNaN(date.getTime())) return value;
+
+        return date.toLocaleString("ar-EG", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function createId() {
+        if (window.crypto && crypto.randomUUID) {
+            return crypto.randomUUID();
+        }
+
+        return Date.now().toString(36) +
+            Math.random().toString(36).slice(2);
+    }
+
+    function showMessage(text) {
+        $("message").textContent = text;
+    }
+
+    function saveStorage() {
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(tasks)
+            );
+
+            return true;
+        } catch (error) {
+            showMessage(
+                "تعذر الحفظ في المتصفح. صدّر المهام للاحتفاظ بها."
+            );
+
+            return false;
+        }
+    }
+
+    function loadStorage() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+
+            if (saved !== null) {
+                const data = JSON.parse(saved);
+
+                if (Array.isArray(data)) {
+                    tasks = data;
+                }
+            }
+        } catch (error) {
+            showMessage("تعذر قراءة المهام المحفوظة.");
+        }
+    }
+
+    function resetForm() {
+        editingId = null;
+
+        $("taskText").value = "";
+        $("priority").value = "normal";
+        $("taskDate").value = localDate();
+
+        $("formTitle").textContent = "➕ إضافة مهمة جديدة";
+        $("saveBtn").textContent = "💾 حفظ المهمة";
+        $("cancelBtn").style.display = "none";
+    }
+
+    // Add or update task
+
+    function saveTask() {
+        const description = $("taskText").value.trim();
+        const priority = $("priority").value;
+        const scheduledDate = $("taskDate").value;
+
+        if (!description) {
+            showMessage("اكتب وصف المهمة أولًا.");
+            $("taskText").focus();
+            return;
+        }
+
+        if (!scheduledDate) {
+            showMessage("حدد تاريخ ظهور المهمة.");
+            return;
+        }
+
+        if (!priorityNames[priority]) {
+            showMessage("مستوى الأهمية غير صالح.");
+            return;
+        }
+
+        const oldTasks = tasks.slice();
+
+        if (editingId) {
+            const task = tasks.find(t => t.id === editingId);
+
+            if (!task) {
+                showMessage("المهمة غير موجودة.");
+                return;
+            }
+
+            tasks = tasks.map(t => {
+                if (t.id !== editingId) return t;
+
+                return {
+                    ...t,
+                    description,
+                    priority,
+                    scheduledDate
+                };
+            });
+
+        } else {
+            tasks.push({
+                id: createId(),
+                description,
+                priority,
+                scheduledDate,
+                createdAt: new Date().toISOString(),
+                completed: false,
+                completedAt: null
+            });
+        }
+
+        if (!saveStorage()) {
+            tasks = oldTasks;
+            return;
+        }
+
+        resetForm();
+        renderTasks();
+        showMessage("✅ تم حفظ المهمة بنجاح.");
+    }
+
+    // Edit task
+
+    function editTask(id) {
+        const task = tasks.find(t => t.id === id);
+        if (!task) return;
+
+        editingId = id;
+
+        $("taskText").value = task.description;
+        $("priority").value = task.priority;
+        $("taskDate").value = task.scheduledDate;
+
+        $("formTitle").textContent = "✏️ تعديل المهمة";
+        $("saveBtn").textContent = "💾 حفظ التعديل";
+        $("cancelBtn").style.display = "inline-block";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+        $("taskText").focus();
+    }
+
+    // Complete or reopen task
+
+    function toggleComplete(id) {
+        const oldTasks = tasks.slice();
+
+        tasks = tasks.map(task => {
+            if (task.id !== id) return task;
+
+            const completed = !task.completed;
+
+            return {
+                ...task,
+                completed,
+                completedAt: completed
+                    ? new Date().toISOString()
+                    : null
+            };
+        });
+
+        if (!saveStorage()) {
+            tasks = oldTasks;
+            return;
+        }
+
+        renderTasks();
+    }
+
+    // Delete task
+
+    function deleteTask(id) {
+        if (!confirm("هل تريد حذف هذه المهمة؟")) {
+            return;
+        }
+
+        const oldTasks = tasks.slice();
+
+        tasks = tasks.filter(task => task.id !== id);
+
+        if (!saveStorage()) {
+            tasks = oldTasks;
+            return;
+        }
+
+        if (editingId === id) resetForm();
+
+        renderTasks();
+    }
+
+    // Display tasks
+
+    function renderTasks() {
+        const list = $("taskList");
+        const today = localDate();
+        const query = $("search").value.trim().toLowerCase();
+
+        list.replaceChildren();
+
+        let filtered = tasks.filter(task => {
+            if (activeFilter === "today") {
+                return task.scheduledDate === today;
+            }
+
+            if (activeFilter === "pending") {
+                return !task.completed;
+            }
+
+            if (activeFilter === "completed") {
+                return task.completed;
+            }
+
+            return true;
+        });
+
+        filtered = filtered.filter(task =>
+            task.description.toLowerCase().includes(query)
+        );
+
+        const priorityOrder = {
+            important: 0,
+            normal: 1,
+            free: 2
+        };
+
+        filtered.sort((a, b) => {
+            if (a.completed !== b.completed) {
+                return Number(a.completed) -
+                    Number(b.completed);
+            }
+
+            const priorityDifference =
+                priorityOrder[a.priority] -
+                priorityOrder[b.priority];
+
+            if (priorityDifference !== 0) {
+                return priorityDifference;
+            }
+
+            return a.scheduledDate.localeCompare(b.scheduledDate);
+        });
+
+        $("totalCount").textContent = tasks.length;
+
+        $("pendingCount").textContent =
+            tasks.filter(t => !t.completed).length;
+
+        $("completedCount").textContent =
+            tasks.filter(t => t.completed).length;
+
+        if (filtered.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "لا توجد مهام في هذه القائمة.";
+            list.appendChild(empty);
+            return;
+        }
+
+        filtered.forEach(task => {
+            const card = document.createElement("div");
+
+            card.className =
+                "task " + task.priority +
+                (task.completed ? " completed" : "");
+
+            const title = document.createElement("div");
+            title.className = "task-title";
+            title.textContent = task.description;
+
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent =
+                priorityNames[task.priority] || "عادي";
+
+            const meta = document.createElement("div");
+            meta.className = "task-meta";
+
+            const created = document.createElement("div");
+            created.textContent =
+                "🕒 تاريخ التسجيل: " +
+                formatDate(task.createdAt);
+
+            const scheduled = document.createElement("div");
+            scheduled.textContent =
+                "📅 تاريخ الظهور: " +
+                task.scheduledDate;
+
+            const state = document.createElement("div");
+            state.textContent = task.completed
+                ? "✅ تم الانتهاء: " +
+                  formatDate(task.completedAt)
+                : "⏳ الحالة: قيد التنفيذ";
+
+            meta.append(created, scheduled, state);
+
+            const buttons = document.createElement("div");
+            buttons.className = "task-buttons";
+
+            const completeBtn = document.createElement("button");
+            completeBtn.className = task.completed
+                ? "gray"
+                : "green";
+
+            completeBtn.textContent = task.completed
+                ? "↩️ إعادة فتح"
+                : "✅ تم التنفيذ";
+
+            completeBtn.addEventListener("click", () => {
+                toggleComplete(task.id);
+            });
+
+            const editBtn = document.createElement("button");
+            editBtn.className = "primary";
+            editBtn.textContent = "✏️ تعديل";
+
+            editBtn.addEventListener("click", () => {
+                editTask(task.id);
+            });
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "red";
+            deleteBtn.textContent = "🗑️ حذف";
+
+            deleteBtn.addEventListener("click", () => {
+                deleteTask(task.id);
+            });
+
+            buttons.append(
+                completeBtn,
+                editBtn,
+                deleteBtn
+            );
+
+            card.append(
+                title,
+                badge,
+                meta,
+                buttons
+            );
+
+            list.appendChild(card);
+        });
+    }
+
+    // Speech recognition
+
+    function setupVoice() {
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            $("voiceBtn").disabled = true;
+            $("voiceStatus").textContent =
+                "التعرف الصوتي غير مدعوم في هذا المتصفح.";
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+
+        recognition.lang = "ar-EG";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = function () {
+            listening = true;
+
+            $("voiceBtn").textContent = "⏹️ إيقاف التسجيل";
+            $("voiceBtn").classList.add("recording");
+
+            $("voiceStatus").textContent =
+                "🎤 جاري الاستماع... اتكلم دلوقتي.";
+        };
+
+        recognition.onresult = function (event) {
+            const transcript =
+                event.results[0][0].transcript.trim();
+
+            if (transcript) {
+                const field = $("taskText");
+
+                field.value =
+                    field.value.trim()
+                        ? field.value.trim() + "\n" + transcript
+                        : transcript;
+
+                $("voiceStatus").textContent =
+                    "✅ تم تحويل الكلام إلى نص. راجعه ثم احفظ المهمة.";
+            }
+        };
+
+        recognition.onerror = function (event) {
+            const errors = {
+                "not-allowed": "الميكروفون غير مسموح له بالعمل.",
+                "audio-capture": "تعذر الوصول إلى الميكروفون.",
+                "network": "تعذر الاتصال بخدمة التعرف الصوتي.",
+                "no-speech": "لم يتم اكتشاف كلام واضح."
+            };
+
+            $("voiceStatus").textContent =
+                errors[event.error] ||
+                "حدث خطأ أثناء التعرف على الكلام.";
+        };
+
+        recognition.onend = function () {
+            listening = false;
+
+            $("voiceBtn").textContent = "🎤 تسجيل بالصوت";
+            $("voiceBtn").classList.remove("recording");
+        };
+
+        $("voiceBtn").addEventListener("click", function () {
+            if (listening) {
+                recognition.stop();
+                return;
+            }
+
+            try {
+                recognition.start();
+            } catch (error) {
+                $("voiceStatus").textContent =
+                    "تعذر بدء التسجيل الصوتي.";
+            }
+        });
+    }
+
+    // Export
+
+    function exportTasks() {
+        const data = JSON.stringify(tasks, null, 2);
+
+        const blob = new Blob([data], {
+            type: "application/json;charset=utf-8"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "Daily_Tasks_Backup.json";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 1000);
+    }
+
+    // Import
+
+    function importTasks(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = function () {
+            try {
+                const data = JSON.parse(reader.result);
+
+                if (!Array.isArray(data) ||
+                    !data.every(task =>
+                        task &&
+                        typeof task.id === "string" &&
+                        typeof task.description === "string" &&
+                        typeof task.scheduledDate === "string" &&
+                        typeof task.createdAt === "string" &&
+                        typeof task.completed === "boolean" &&
+                        Object.prototype.hasOwnProperty.call(
+                            priorityNames,
+                            task.priority
+                        ) &&
+                        (
+                            task.completedAt === null ||
+                            typeof task.completedAt === "string"
+                        )
+                    )) {
+                    throw new Error("Invalid file");
+                }
+
+                if (!confirm(
+                    "سيتم استبدال المهام الحالية بالنسخة المستوردة. هل تريد المتابعة؟"
+                )) {
+                    return;
+                }
+
+                const oldTasks = tasks.slice();
+
+                tasks = data;
+
+                if (!saveStorage()) {
+                    tasks = oldTasks;
+                    return;
+                }
+
+                resetForm();
+                renderTasks();
+
+                showMessage("✅ تم استيراد المهام بنجاح.");
+
+            } catch (error) {
+                showMessage("ملف النسخة الاحتياطية غير صالح.");
+            } finally {
+                $("importFile").value = "";
+            }
+        };
+
+        reader.onerror = function () {
+            showMessage("تعذر قراءة الملف.");
+            $("importFile").value = "";
+        };
+
+        reader.readAsText(file);
+    }
+
+    // Events
+
+    $("saveBtn").addEventListener("click", saveTask);
+
+    $("cancelBtn").addEventListener("click", function () {
+        resetForm();
+        showMessage("");
+    });
+
+    $("search").addEventListener("input", renderTasks);
+
+    document.querySelectorAll("[data-filter]").forEach(button => {
+        button.addEventListener("click", function () {
+            activeFilter = button.dataset.filter;
+
+            document.querySelectorAll("[data-filter]")
+                .forEach(b => b.classList.remove("active"));
+
+            button.classList.add("active");
+
+            renderTasks();
+        });
+    });
+
+    $("exportBtn").addEventListener("click", exportTasks);
+
+    $("importBtn").addEventListener("click", function () {
+        $("importFile").click();
+    });
+
+    $("importFile").addEventListener("change", importTasks);
+
+    // Start
+
+    $("taskDate").value = localDate();
+
+    loadStorage();
+    setupVoice();
+    renderTasks();
+
+})();
+</script>
+
+</body>
+</html>
